@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Autodiagnóstico de Movilidad Laboral · IET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F6F4;
+    --card:#FFFFFF;
+    --ink:#142330;
+    --ink-soft:#4B5B62;
+    --line:#D7DEDC;
+    --teal:#0E7C7B;
+    --teal-deep:#0A5F5E;
+    --amber:#E3A73E;
+    --green:#3F8F5F;
+    --coral:#E2574C;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 16px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{ width:100%; max-width:440px; }
+
+  .eyebrow{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal-deep);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:24px;
+    line-height:1.2;
+    margin:0 0 22px;
+    font-weight:700;
+    color:var(--ink);
+  }
+
+  /* Route progress bar */
+  .route{
+    display:flex;
+    align-items:center;
+    margin-bottom:22px;
+    padding:0 2px;
+  }
+  .route .seg{
+    flex:1;
+    height:3px;
+    background:var(--line);
+    position:relative;
+  }
+  .route .seg.filled{ background:var(--teal); }
+  .route .stop{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--line);
+    flex-shrink:0;
+    transition:background .25s ease, transform .25s ease;
+  }
+  .route .stop.done{ background:var(--teal); }
+  .route .stop.current{
+    background:var(--amber);
+    transform:scale(1.35);
+    box-shadow:0 0 0 4px rgba(227,167,62,.25);
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:26px 22px 22px;
+    box-shadow:0 1px 2px rgba(20,35,48,.05), 0 8px 24px rgba(20,35,48,.06);
+    border:1px solid var(--line);
+  }
+
+  .q-count{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-weight:500;
+    margin-bottom:10px;
+  }
+  .q-text{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:19px;
+    font-weight:600;
+    line-height:1.35;
+    margin:0 0 20px;
+  }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    text-align:left;
+    background:var(--paper);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .opt:hover{ border-color:var(--teal); }
+  .opt:active{ transform:scale(.985); }
+  .opt.selected{
+    border-color:var(--teal);
+    background:rgba(14,124,123,.08);
+    font-weight:600;
+  }
+
+  .scale-row{ display:flex; gap:8px; }
+  .scale-row .opt{
+    flex:1; text-align:center; padding:14px 4px;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px;
+  }
+  .scale-labels{
+    display:flex; justify-content:space-between;
+    font-size:11px; color:var(--ink-soft); margin-top:8px;
+  }
+
+  .nav-row{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:20px;
+  }
+  .back-btn{
+    background:none; border:none; color:var(--ink-soft);
+    font-family:'IBM Plex Sans', sans-serif; font-size:14px; cursor:pointer;
+    padding:8px 0;
+  }
+  .back-btn:disabled{ opacity:0; pointer-events:none; }
+
+  /* Intro screen */
+  .intro p{ font-size:15px; line-height:1.55; color:var(--ink-soft); margin:0 0 22px;}
+  .start-btn{
+    width:100%;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:15px;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .start-btn:hover{ background:var(--teal-deep); }
+  .privacy-note{
+    font-size:12px; color:var(--ink-soft); margin-top:14px; text-align:center;
+  }
+
+  /* Result screen */
+  .result-badge{
+    display:inline-block;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:6px 12px;
+    border-radius:999px;
+    margin-bottom:14px;
+  }
+  .badge-low{ background:rgba(226,87,76,.12); color:var(--coral); }
+  .badge-mid{ background:rgba(227,167,62,.16); color:#8A6412; }
+  .badge-high{ background:rgba(63,143,95,.14); color:var(--green); }
+
+  .result-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:25px;
+    font-weight:700;
+    line-height:1.25;
+    margin:0 0 14px;
+  }
+  .score-line{
+    font-size:13px; color:var(--ink-soft); margin-bottom:18px;
+  }
+  .score-line b{ color:var(--ink); }
+
+  .feedback-box{
+    background:var(--paper);
+    border-left:3px solid var(--teal);
+    border-radius:10px;
+    padding:16px 16px;
+    font-size:14.5px;
+    line-height:1.55;
+    margin-bottom:16px;
+  }
+  .reflect{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-style:italic;
+    margin-bottom:18px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .priority-row{
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:22px;
+  }
+  .priority-dots{ display:flex; gap:4px; }
+  .pdot{ width:8px;height:8px;border-radius:50%; background:var(--line); }
+  .pdot.on{ background:var(--amber); }
+  .priority-text{ font-size:13px; color:var(--ink-soft); }
+
+  .cta{
+    background:var(--ink);
+    color:#fff;
+    border-radius:12px;
+    padding:18px 18px;
+    text-align:left;
+  }
+  .cta .cta-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600; font-size:15px; margin-bottom:6px;
+  }
+  .cta .cta-body{ font-size:13.5px; line-height:1.5; color:#C9D3D3; }
+
+  .restart{
+    display:block; width:100%; text-align:center;
+    margin-top:16px; background:none; border:none;
+    color:var(--ink-soft); font-size:13px; cursor:pointer;
+    text-decoration:underline;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const QUESTIONS = [
+  {
+    id:'icebreaker',
+    text:'¿Cuál es hoy el principal problema de movilidad de tus empleados?',
+    type:'single',
+    scored:false,
+    options:[
+      'Llegan tarde por el transporte público',
+      'Gastan mucho en combustible o estacionamiento',
+      'Empleados de zonas alejadas no pueden acceder al puesto',
+      'No es un problema, todos llegan bien',
+      'No lo sabemos / no lo medimos'
+    ]
+  },
+  { id:'q2', text:'¿Hay alguien en la empresa a cargo, aunque sea part-time, de pensar cómo llegan los empleados al trabajo?', type:'single', scored:true, options:['No','Parcial','Sí'] },
+  { id:'q3', text:'¿Saben, aunque sea de forma aproximada, cómo se mueve la mayoría del personal (auto, colectivo, bici, a pie)?', type:'single', scored:true, options:['No','Parcial','Sí'] },
+  { id:'q4', text:'¿La empresa ofrece algún beneficio o facilidad relacionada con el traslado (abono, bici, teletrabajo, horarios flexibles)?', type:'single', scored:true, options:['No','Parcial','Sí'] },
+  { id:'q5', text:'¿Hay presupuesto o tiempo de alguien asignado específicamente a este tema?', type:'single', scored:true, options:['No','Parcial','Sí'] },
+  { id:'q6', text:'¿Alguna vez midieron el impacto de alguna acción de movilidad (ahorro, adhesión, quejas)?', type:'single', scored:true, options:['No','Parcial','Sí'] },
+  { id:'q7', text:'¿Saben si sus empleados de zonas mal conectadas tienen dificultades reales para llegar a horario?', type:'single', scored:true, options:['No','Parcial','Sí'] },
+  { id:'q8', text:'¿La empresa reporta o le piden reportar indicadores de sostenibilidad o huella de carbono?', type:'single', scored:true, options:['No','Parcial','Sí'] },
+  {
+    id:'profile',
+    text:'¿Cómo describirías la situación de movilidad de tu empresa hoy?',
+    type:'single',
+    scored:false,
+    options:[
+      'Tenemos transporte corporativo propio o contratado (lanzadera, combis, etc.)',
+      'Tenemos beneficios sueltos, sin transporte propio',
+      'No tenemos nada armado, cada uno se las arregla',
+      'No sabemos / no lo pensamos como tema de empresa'
+    ]
+  },
+  {
+    id:'priority',
+    text:'¿Qué tan prioritario es hoy este tema para la dirección de tu empresa?',
+    type:'scale',
+    scored:false,
+    options:['1','2','3','4','5']
+  }
+];
+
+const PROFILE_LABEL = ['A','B','C','D'];
+
+// feedback[level][profileIndex]
+const FEEDBACK = {
+  low: [
+    "Ya diste un paso grande invirtiendo en transporte propio, pero el resto de la gestión todavía no lo acompaña. Vale la pena revisar si ese transporte se está usando bien y si hay más para sistematizar alrededor.",
+    "Tenés piezas sueltas, pero ninguna está conectada con un diagnóstico real. Es el momento de ordenar lo que ya hacés antes de sumar algo nuevo.",
+    "Todavía no hay nada armado. Antes de pensar en soluciones, vale la pena preguntarse: ¿la falta de un plan de movilidad les está costando en ausentismo, llegadas tarde o dificultad para retener gente?",
+    "El tema todavía no está en la agenda de la empresa. El primer paso no es resolverlo: es empezar a mirarlo."
+  ],
+  mid: [
+    "Tienen transporte propio funcionando. El próximo salto natural es optimizar el recorrido y sumar carpooling para quienes no lo usan.",
+    "Vienen sumando beneficios sueltos con buen criterio. Falta un diagnóstico que los ordene en un plan con objetivos y seguimiento.",
+    "A pesar de no tener nada formal, ya hay conciencia del tema. Con un diagnóstico simple pueden empezar a mostrar resultados rápido.",
+    "Están mejor de lo que creen, aunque todavía no lo piensen como una gestión formal. Ordenar lo que ya pasa puede ser más fácil de lo que parece."
+  ],
+  high: [
+    "Están en un nivel avanzado: gestión activa y transporte propio. El próximo paso es sumar ruteo eficiente y carpooling complementario, y medir el impacto real.",
+    "Con este nivel de gestión, ya tienen la base para formalizar un Plan de Movilidad al Trabajo completo, con objetivos medibles y seguimiento anual.",
+    "Combinación poco frecuente: gestión avanzada sin transporte propio ni beneficios formales todavía. Puede ser momento de evaluar si un servicio de transporte corporativo o carpooling estructurado cierra el círculo.",
+    "Gestionan el tema mejor de lo que la propia empresa reconoce puertas adentro. Vale la pena visibilizarlo internamente y dar el salto a un plan formal."
+  ]
+};
+
+const LEVEL_META = {
+  low:  { title:'Recién arrancando',        badge:'badge-low',  cls:'low'  },
+  mid:  { title:'Vas por buen camino',      badge:'badge-mid',  cls:'mid'  },
+  high: { title:'Ya tenés un plan en marcha', badge:'badge-high', cls:'high' }
+};
+
+let state = { screen:'intro', step:0, answers:{} };
+
+function levelFromScore(score){
+  if(score <= 4) return 'low';
+  if(score <= 9) return 'mid';
+  return 'high';
+}
+
+function computeResult(){
+  let score = 0;
+  QUESTIONS.forEach(q=>{
+    if(q.scored){
+      const idx = state.answers[q.id];
+      if(typeof idx === 'number') score += idx; // 0/1/2
+    }
+  });
+  const level = levelFromScore(score);
+  const profileIdx = state.answers['profile'] ?? 2;
+  const priority = (state.answers['priority'] ?? 2) + 1; // 1-5
+  const icebreaker = state.answers['icebreaker'];
+  return { score, level, profileIdx, priority, icebreaker };
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen === 'intro'){ app.innerHTML = introHTML(); bindIntro(); return; }
+  if(state.screen === 'quiz'){ app.innerHTML = quizHTML(); bindQuiz(); return; }
+  if(state.screen === 'result'){ app.innerHTML = resultHTML(); bindResult(); return; }
+}
+
+function introHTML(){
+  return `
+    <div class="eyebrow">IET · Instituto de Estudios de Transporte</div>
+    <h1>Autodiagnóstico de Movilidad Laboral</h1>
+    <div class="card intro">
+      <p>10 preguntas rápidas para ver, hoy, cómo está parada tu empresa frente a la movilidad de sus trabajadores/as — y qué paso concreto podría dar a partir de acá.</p>
+      <p>No hace falta tener datos exactos: respondé lo que te parezca más cercano a la realidad de tu empresa.</p>
+      <button class="start-btn" id="startBtn">Empezar</button>
+      <div class="privacy-note">No se pide el nombre de tu empresa. Tu resultado es solo tuyo.</div>
+    </div>
+  `;
+}
+function bindIntro(){
+  document.getElementById('startBtn').onclick = ()=>{
+    state.screen='quiz'; state.step=0; render();
+  };
+}
+
+function routeHTML(){
+  const total = QUESTIONS.length;
+  let html = '<div class="route">';
+  for(let i=0;i<total;i++){
+    const done = i < state.step;
+    const current = i === state.step;
+    html += `<div class="stop ${done?'done':''} ${current?'current':''}"></div>`;
+    if(i < total-1){
+      html += `<div class="seg ${i < state.step ? 'filled':''}"></div>`;
+    }
+  }
+  html += '</div>';
+  return html;
+}
+
+function quizHTML(){
+  const q = QUESTIONS[state.step];
+  const selected = state.answers[q.id];
+  let optionsHTML = '';
+  if(q.type === 'scale'){
+    optionsHTML = '<div class="scale-row">' + q.options.map((opt,i)=>
+      `<button class="opt ${selected===i?'selected':''}" data-i="${i}">${opt}</button>`
+    ).join('') + '</div>' +
+    '<div class="scale-labels"><span>Nada prioritario</span><span>Muy prioritario</span></div>';
+  } else {
+    optionsHTML = '<div class="options">' + q.options.map((opt,i)=>
+      `<button class="opt ${selected===i?'selected':''}" data-i="${i}">${opt}</button>`
+    ).join('') + '</div>';
+  }
+  return `
+    <div class="eyebrow">IET · Autodiagnóstico</div>
+    ${routeHTML()}
+    <div class="card">
+      <div class="q-count">Pregunta ${state.step+1} de ${QUESTIONS.length}</div>
+      <div class="q-text">${q.text}</div>
+      ${optionsHTML}
+      <div class="nav-row">
+        <button class="back-btn" id="backBtn" ${state.step===0?'disabled':''}>← Volver</button>
+      </div>
+    </div>
+  `;
+}
+function bindQuiz(){
+  const q = QUESTIONS[state.step];
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = parseInt(btn.dataset.i,10);
+      state.answers[q.id] = i;
+      setTimeout(()=>{
+        if(state.step < QUESTIONS.length - 1){
+          state.step++;
+        } else {
+          state.screen = 'result';
+        }
+        render();
+      }, 180);
+      render(); // instant highlight before advancing
+    };
+  });
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn){
+    backBtn.onclick = ()=>{
+      if(state.step>0){ state.step--; render(); }
+    };
+  }
+}
+
+function resultHTML(){
+  const r = computeResult();
+  const meta = LEVEL_META[r.level];
+  const feedback = FEEDBACK[r.level][r.profileIdx];
+  const priorityDots = Array.from({length:5}, (_,i)=>
+    `<div class="pdot ${i < r.priority ? 'on':''}"></div>`
+  ).join('');
+
+  return `
+    <div class="eyebrow">IET · Autodiagnóstico</div>
+    ${routeHTML()}
+    <div class="card">
+      <div class="result-badge ${meta.badge}">Perfil ${PROFILE_LABEL[r.profileIdx]} · Nivel ${r.score}/14</div>
+      <div class="result-title">${meta.title}</div>
+
+      <div class="reflect">Dijiste que el principal problema hoy es: “${QUESTIONS[0].options[r.icebreaker]}”.</div>
+
+      <div class="feedback-box">${feedback}</div>
+
+      <div class="priority-row">
+        <div class="priority-dots">${priorityDots}</div>
+        <div class="priority-text">Prioridad interna que le diste al tema: ${r.priority}/5</div>
+      </div>
+
+      <div class="cta">
+        <div class="cta-title">¿Y ahora?</div>
+        <div class="cta-body">Este resultado es solo un punto de partida. El Instituto de Estudios de Transporte puede ayudarte a convertirlo en un Plan de Movilidad al Trabajo hecho a medida de tu empresa.</div>
+      </div>
+
+      <button class="restart" id="restartBtn">Volver a empezar</button>
+    </div>
+  `;
+}
+function bindResult(){
+  document.getElementById('restartBtn').onclick = ()=>{
+    state = { screen:'intro', step:0, answers:{} };
+    render();
+  };
+}
+
+render();
+</script>
+</body>
+</html>
